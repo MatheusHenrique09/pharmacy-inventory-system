@@ -6,7 +6,7 @@ Aplicação CRUD completa desenvolvida para gestão e controle de estoque de med
 
 ## 🎬 Demonstração do Projeto
 
-[Demonstração do Sistema](assets/demo.gif)
+![Demonstração do Sistema](assets/demo.gif)
 
 > **Dica:** Se você salvou a gravação da tela como `.mp4`, basta arrastar o arquivo de vídeo diretamente na tela de edição do `README.md` no GitHub para que ele crie o player de vídeo automaticamente.
 
