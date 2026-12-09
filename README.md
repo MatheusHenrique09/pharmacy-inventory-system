@@ -8,7 +8,7 @@ Aplicação CRUD completa desenvolvida para gestão e controle de estoque de med
 
 ![Demonstração do Sistema](assets/demo.gif)
 
-> **Dica:** Se você salvou a gravação da tela como `.mp4`, basta arrastar o arquivo de vídeo diretamente na tela de edição do `README.md` no GitHub para que ele crie o player de vídeo automaticamente.
+Demonstração da listagem com busca, alertas de estoque mínimo e de validade, e cadastro com validação no backend.
 
 ---
 
@@ -46,5 +46,5 @@ Aplicação CRUD completa desenvolvida para gestão e controle de estoque de med
 
 1. **Clonar o repositório:**
    ```bash
-   git clone [https://github.com/MatheusHenrique09/pharmastock.git](https://github.com/MatheusHenrique09/pharmastock.git)
-   cd pharmastock
+   git clone https://github.com/MatheusHenrique09/pharmacy-inventory-system.git
+   cd pharmacy-inventory-system
