@@ -1,5 +1,7 @@
 # 📚 Sistema de Gerenciamento de Estoque de Farmácia — PharmaStock
 
+[![CI](https://github.com/MatheusHenrique09/pharmacy-inventory-system/actions/workflows/ci.yml/badge.svg)](https://github.com/MatheusHenrique09/pharmacy-inventory-system/actions/workflows/ci.yml)
+
 Aplicação CRUD completa desenvolvida para gestão e controle de estoque de medicamentos, focada em alertas automatizados de validade e estoque, interface responsiva e validações sólidas no backend.
 
 ---
@@ -23,6 +25,7 @@ Demonstração da listagem com busca, alertas de estoque mínimo e de validade, 
 
 ## 📌 Funcionalidades e Destaques Técnicos
 
+- 🗂️ **Categorias e Painel de Status:** cadastro de categorias, cards com filtros (estoque baixo, vencendo, vencidos) e ordenação por coluna.
 - 💊 **Listagem e Busca Dinâmica:** Tabela responsiva com paginação nativa do Laravel e filtro dinâmico por nome de medicamento, fabricante ou lote.
 - ⚠️ **Sistema Automatizado de Alertas:**
   - **Estoque Baixo:** Destaque visual automático quando a quantidade cai abaixo do estoque mínimo configurado.
@@ -48,3 +51,35 @@ Demonstração da listagem com busca, alertas de estoque mínimo e de validade, 
    ```bash
    git clone https://github.com/MatheusHenrique09/pharmacy-inventory-system.git
    cd pharmacy-inventory-system
+   ```
+
+2. **Instalar as dependências:**
+   ```bash
+   composer install
+   ```
+
+3. **Configurar o ambiente** (no Windows CMD, use `copy` no lugar de `cp`):
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
+
+4. **Criar o banco com dados de exemplo** (confirme se o Artisan perguntar se deve criar o arquivo SQLite; o comando apaga os dados existentes):
+   ```bash
+   php artisan migrate:fresh --seed
+   ```
+
+5. **Iniciar o servidor** e acessar http://127.0.0.1:8000:
+   ```bash
+   php artisan serve
+   ```
+
+---
+
+## ✅ Testes
+
+```bash
+php artisan test
+```
+
+Resultado em 30/12/2026: **28 testes passando (83 asserções)**, cobrindo categorias, filtros, ordenação, listagem, busca, cadastro, edição, exclusão, validação e alertas de estoque e validade.

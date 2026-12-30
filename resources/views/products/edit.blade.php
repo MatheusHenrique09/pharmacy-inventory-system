@@ -50,7 +50,7 @@
 
                         <div class="col-md-6">
                             <label class="form-label">Data de Validade</label>
-                            <input type="date" name="expiration_date" class="form-control" value="{{ old('expiration_date', $product->expiration_date) }}" required>
+                            <input type="date" name="expiration_date" class="form-control" value="{{ old('expiration_date', $product->expiration_date->format('Y-m-d')) }}" required>
                         </div>
                     </div>
 

@@ -1,0 +1,40 @@
+:root { --ps-navy: #0c1630; --ps-blue: #2563eb; }
+body { background: #eef2fb; }
+.ps-sidebar { --bs-offcanvas-bg: var(--ps-navy); --bs-offcanvas-width: 250px; background: var(--ps-navy); color: #fff; }
+@media (min-width: 992px) {
+    .ps-sidebar { position: fixed; inset: 0 auto 0 0; width: 250px; background: var(--ps-navy) !important; }
+    .ps-main { margin-left: 250px; }
+}
+.ps-brand { font-size: 1.4rem; font-weight: 700; color: #fff; text-decoration: none; }
+.ps-brand span { color: #60a5fa; }
+.ps-sidebar .nav-link { color: #cbd5e1; border-radius: .6rem; padding: .75rem 1rem; }
+.ps-sidebar .nav-link:hover { color: #fff; background: rgba(255,255,255,.08); }
+.ps-sidebar .nav-link.active { color: #fff; background: var(--ps-blue); }
+.ps-topbar { background: var(--ps-navy); min-height: 72px; }
+.ps-topbar .form-control, .ps-topbar .input-group-text { background: #17223f; border-color: #26324f; color: #fff; }
+.ps-topbar .form-control::placeholder { color: #94a3b8; }
+.card { border: 0; border-radius: 1rem; box-shadow: 0 2px 12px rgba(15,23,42,.06); }
+.btn-primary { --bs-btn-bg: var(--ps-blue); --bs-btn-border-color: var(--ps-blue); }
+.ps-icon { width: 56px; height: 56px; border-radius: .9rem; display: grid; place-items: center; background: var(--ps-blue); color: #fff; font-size: 1.6rem; }
+.ps-stat { text-decoration: none; border: 2px solid transparent; }
+.ps-stat.active { border-color: var(--ps-blue); }
+.ps-stat strong { font-size: 1.8rem; line-height: 1.1; }
+.table > :not(caption) > * > * { padding: .9rem .75rem; }
+.table thead th { background: #e3eafa; white-space: nowrap; }
+.table thead a { color: inherit; text-decoration: none; }
+
+/* O offcanvas-lg do Bootstrap força fundo transparente no desktop;
+   a especificidade maior aqui garante a sidebar escura. */
+.ps-sidebar.offcanvas-lg { background: var(--ps-navy) !important; }
+
+/* No mobile, a coluna de ações fica fixa à direita da tabela. */
+@media (max-width: 991.98px) {
+    .table-responsive th:last-child,
+    .table-responsive td:last-child {
+        position: sticky;
+        right: 0;
+        background: #fff;
+        box-shadow: -6px 0 8px -6px rgba(15, 23, 42, .25);
+    }
+    .table-responsive thead th:last-child { background: #e3eafa; }
+}

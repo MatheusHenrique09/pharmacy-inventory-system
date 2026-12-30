@@ -19,7 +19,7 @@ class DatabaseSeeder extends Seeder
         Product::create([
             'category_id' => $analgesicos->id,
             'name' => 'Dipirona Sódica 500mg',
-            'manufacturer' => 'Medley',
+            'manufacturer' => 'Lab Aurora',
             'batch' => 'LOTE-8842',
             'expiration_date' => now()->addDays(15)->format('Y-m-d'), // Próximo de vencer (15 dias)
             'quantity' => 120,
@@ -30,7 +30,7 @@ class DatabaseSeeder extends Seeder
         Product::create([
             'category_id' => $antibioticos->id,
             'name' => 'Amoxicilina 500mg',
-            'manufacturer' => 'EMS',
+            'manufacturer' => 'Lab Boreal',
             'batch' => 'LOTE-1092',
             'expiration_date' => now()->addMonths(6)->format('Y-m-d'),
             'quantity' => 3, // Estoque baixo (Abaixo do mínimo)
@@ -41,12 +41,23 @@ class DatabaseSeeder extends Seeder
         Product::create([
             'category_id' => $vitaminas->id,
             'name' => 'Vitamina C 1g Efervescente',
-            'manufacturer' => 'Bayer',
+            'manufacturer' => 'Lab Cerrado',
             'batch' => 'LOTE-3041',
             'expiration_date' => now()->addYear()->format('Y-m-d'),
             'quantity' => 45,
             'min_quantity' => 10,
             'price' => 15.00,
+        ]);
+
+        Product::create([
+            'category_id' => $analgesicos->id,
+            'name' => 'Paracetamol 750mg',
+            'manufacturer' => 'Lab Aurora',
+            'batch' => 'LOTE-5520',
+            'expiration_date' => now()->subDays(10)->format('Y-m-d'), // Vencido
+            'quantity' => 30,
+            'min_quantity' => 10,
+            'price' => 6.75,
         ]);
     }
 }

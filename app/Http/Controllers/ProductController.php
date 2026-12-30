@@ -2,26 +2,53 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreProductRequest;
+use App\Http\Requests\UpdateProductRequest;
 use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Http\Request;
 
 class ProductController extends Controller
 {
+    private const SORTABLE = ['name', 'category', 'manufacturer', 'quantity', 'expiration_date', 'price'];
+
+    private const FILTERS = ['lowStock' => 'estoque-baixo', 'expiringSoon' => 'vencendo', 'expired' => 'vencidos'];
+
     public function index(Request $request)
     {
-        $search = $request->input('search');
+        $search = $request->string('search')->toString();
+        $scope = array_search($request->query('status'), self::FILTERS, true);
+        $sort = in_array($request->query('sort'), self::SORTABLE, true) ? $request->query('sort') : null;
+        $direction = $request->query('direction') === 'desc' ? 'desc' : 'asc';
 
         $products = Product::with('category')
-            ->when($search, function ($query, $search) {
-                return $query->where('name', 'like', "%{$search}%")
-                            ->orWhere('manufacturer', 'like', "%{$search}%")
-                            ->orWhere('batch', 'like', "%{$search}%");
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($query) use ($search) {
+                    $query->where('name', 'like', "%{$search}%")
+                        ->orWhere('manufacturer', 'like', "%{$search}%")
+                        ->orWhere('batch', 'like', "%{$search}%");
+                });
             })
-            ->latest()
-            ->paginate(10);
+            ->when($scope, fn ($query) => $query->{$scope}())
+            ->when($sort, function ($query) use ($sort, $direction) {
+                $column = $sort === 'category'
+                    ? Category::select('name')->whereColumn('categories.id', 'products.category_id')
+                    : $sort;
+                $query->orderBy($column, $direction);
+            }, fn ($query) => $query->latest())
+            ->orderBy('id')
+            ->paginate(10)
+            ->withQueryString();
 
-        return view('products.index', compact('products', 'search'));
+        $counts = [
+            '' => Product::count(),
+            'estoque-baixo' => Product::lowStock()->count(),
+            'vencendo' => Product::expiringSoon()->count(),
+            'vencidos' => Product::expired()->count(),
+        ];
+        $status = $scope ? self::FILTERS[$scope] : '';
+
+        return view('products.index', compact('products', 'search', 'counts', 'status', 'sort', 'direction'));
     }
 
     public function create()
@@ -30,18 +57,9 @@ class ProductController extends Controller
         return view('products.create', compact('categories'));
     }
 
-    public function store(Request $request)
+    public function store(StoreProductRequest $request)
     {
-        $validated = $request->validate([
-            'category_id' => 'required|exists:categories,id',
-            'name' => 'required|string|max:255',
-            'manufacturer' => 'required|string|max:255',
-            'batch' => 'required|string|max:100',
-            'expiration_date' => 'required|date',
-            'quantity' => 'required|integer|min:0',
-            'min_quantity' => 'required|integer|min:0',
-            'price' => 'required|numeric|min:0',
-        ]);
+        $validated = $request->validated();
 
         Product::create($validated);
 
@@ -54,18 +72,9 @@ class ProductController extends Controller
         return view('products.edit', compact('product', 'categories'));
     }
 
-    public function update(Request $request, Product $product)
+    public function update(UpdateProductRequest $request, Product $product)
     {
-        $validated = $request->validate([
-            'category_id' => 'required|exists:categories,id',
-            'name' => 'required|string|max:255',
-            'manufacturer' => 'required|string|max:255',
-            'batch' => 'required|string|max:100',
-            'expiration_date' => 'required|date',
-            'quantity' => 'required|integer|min:0',
-            'min_quantity' => 'required|integer|min:0',
-            'price' => 'required|numeric|min:0',
-        ]);
+        $validated = $request->validated();
 
         $product->update($validated);
 

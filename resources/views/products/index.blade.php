@@ -1,86 +1,94 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="card shadow-sm border-0">
-    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-        <h5 class="m-0 fw-bold text-dark"><i class="bi bi-box-seam me-2"></i>Estoque de Medicamentos</h5>
-        <form action="{{ route('products.index') }}" method="GET" class="d-flex gap-2" style="max-width: 350px;">
-            <input type="text" name="search" class="form-control form-control-sm" placeholder="Buscar remédio, fabricante ou lote..." value="{{ $search }}">
-            <button type="submit" class="btn btn-outline-secondary btn-sm"><i class="bi bi-search"></i></button>
-        </form>
+<div class="d-flex flex-wrap align-items-center gap-3 mb-4">
+    <div class="ps-icon"><i class="bi bi-box-seam"></i></div>
+    <div class="me-auto">
+        <h1 class="h3 fw-bold mb-0">Estoque de Medicamentos</h1>
+        <span class="text-muted">Controle de quantidades e validades</span>
     </div>
-    <div class="card-body p-0">
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead class="table-light">
+    <a class="btn btn-primary" href="{{ route('products.create') }}"><i class="bi bi-plus-lg me-1"></i> Novo Medicamento</a>
+</div>
+
+<div class="row g-3 mb-4">
+    @foreach([
+        '' => ['Total', 'primary', 'box-seam'],
+        'estoque-baixo' => ['Estoque baixo', 'danger', 'graph-down-arrow'],
+        'vencendo' => ['Vencendo em 30 dias', 'warning', 'clock'],
+        'vencidos' => ['Vencidos', 'danger', 'exclamation-octagon'],
+    ] as $key => [$label, $color, $icon])
+        <div class="col-6 col-xl-3">
+            <a class="card card-body ps-stat h-100 {{ $status === $key ? 'active' : '' }}" href="{{ route('products.index', array_filter(['status' => $key, 'search' => $search])) }}">
+                <span class="text-muted"><i class="bi bi-{{ $icon }} text-{{ $color }} me-1"></i>{{ $label }}</span>
+                <strong class="text-dark">{{ $counts[$key] }}</strong>
+            </a>
+        </div>
+    @endforeach
+</div>
+
+<div class="card overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    @foreach(['name' => 'Medicamento', 'category' => 'Categoria', 'manufacturer' => 'Fabricante / Lote', 'quantity' => 'Qtd. Estoque', 'expiration_date' => 'Validade', 'price' => 'Preço'] as $column => $label)
+                        @php($next = $sort === $column && $direction === 'asc' ? 'desc' : 'asc')
+                        <th @if($sort === $column) aria-sort="{{ $direction === 'asc' ? 'ascending' : 'descending' }}" @endif>
+                            <a href="{{ request()->fullUrlWithQuery(['sort' => $column, 'direction' => $next, 'page' => null]) }}">
+                                {{ $label }}
+                                <i class="bi bi-{{ $sort !== $column ? 'arrow-down-up text-muted' : ($direction === 'asc' ? 'arrow-up' : 'arrow-down') }} small"></i>
+                            </a>
+                        </th>
+                    @endforeach
+                    <th class="text-end">Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse($products as $product)
+                    @php($color = ['primary', 'success', 'info', 'secondary', 'dark'][$product->category_id % 5])
                     <tr>
-                        <th>Medicamento</th>
-                        <th>Categoria</th>
-                        <th>Fabricante / Lote</th>
-                        <th>Qtd. Estoque</th>
-                        <th>Validade</th>
-                        <th>Preço</th>
-                        <th class="text-end">Ações</th>
+                        <td>
+                            <strong>{{ $product->name }}</strong>
+                            @if($product->isLowStock())
+                                <span class="badge text-bg-danger ms-1" data-status="low">Estoque Baixo</span>
+                            @endif
+                        </td>
+                        <td><span class="badge rounded-pill bg-{{ $color }}-subtle text-{{ $color }}-emphasis">{{ $product->category->name }}</span></td>
+                        <td>{{ $product->manufacturer }}<small class="d-block text-muted">Lote: {{ $product->batch }}</small></td>
+                        <td>
+                            <strong class="{{ $product->isLowStock() ? 'text-danger' : '' }}">{{ $product->quantity }}</strong>
+                            {{ $product->quantity === 1 ? 'unidade' : 'unidades' }}
+                            <small class="d-block text-muted">Mínimo: {{ $product->min_quantity }}</small>
+                        </td>
+                        <td>
+                            {{ $product->expiration_date->format('d/m/Y') }}
+                            @php([$state, $tone] = $product->isExpired() ? ['expired', 'danger'] : ($product->isExpiringSoon() ? ['soon', 'warning'] : ['ok', 'success']))
+                            <span class="badge d-block mt-1 bg-{{ $tone }}-subtle text-{{ $tone }}-emphasis" data-status="{{ $state }}">{{ $product->validityLabel() }}</span>
+                        </td>
+                        <td class="text-nowrap">R$ {{ number_format($product->price, 2, ',', '.') }}</td>
+                        <td class="text-end text-nowrap">
+                            <a href="{{ route('products.edit', $product) }}" class="btn btn-sm btn-outline-primary me-1" aria-label="Editar"><i class="bi bi-pencil"></i></a>
+                            <form action="{{ route('products.destroy', $product) }}" method="POST" class="d-inline" onsubmit="return confirm('Deseja excluir este medicamento?')">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn btn-sm btn-outline-danger" aria-label="Excluir"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </td>
                     </tr>
-                </thead>
-                <tbody>
-                    @forelse($products as $product)
-                        @php
-                            $isExpired = \Carbon\Carbon::parse($product->expiration_date)->isPast();
-                            $isExpiringSoon = \Carbon\Carbon::parse($product->expiration_date)->diffInDays(now()) <= 30 && !$isExpired;
-                            $isLowStock = $product->quantity <= $product->min_quantity;
-                        @endphp
-                        <tr>
-                            <td>
-                                <strong>{{ $product->name }}</strong>
-                                @if($isLowStock)
-                                    <span class="badge bg-danger ms-1" title="Abaixo do estoque mínimo">Estoque Baixo</span>
-                                @endif
-                            </td>
-                            <td><span class="badge bg-secondary">{{ $product->category->name }}</span></td>
-                            <td>
-                                <small class="text-muted d-block">{{ $product->manufacturer }}</small>
-                                <small class="text-uppercase fw-bold">{{ $product->batch }}</small>
-                            </td>
-                            <td>
-                                <strong>{{ $product->quantity }}</strong>
-                                <small class="text-muted d-block">(Min: {{ $product->min_quantity }})</small>
-                            </td>
-                            <td>
-                                {{ \Carbon\Carbon::parse($product->expiration_date)->format('d/m/Y') }}
-                                @if($isExpired)
-                                    <span class="badge bg-danger d-block mt-1">VENCIDO</span>
-                                @elseif($isExpiringSoon)
-                                    <span class="badge bg-warning text-dark d-block mt-1">Vence em breve</span>
-                                @endif
-                            </td>
-                            <td>R$ {{ number_format($product->price, 2, ',', '.') }}</td>
-                            <td class="text-end">
-                                <a href="{{ route('products.edit', $product) }}" class="btn btn-sm btn-outline-primary me-1">
-                                    <i class="bi bi-pencil"></i>
-                                </a>
-                                <form action="{{ route('products.destroy', $product) }}" method="POST" class="d-inline" onsubmit="return confirm('Deseja excluir este medicamento?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn btn-sm btn-outline-danger">
-                                        <i class="bi bi-trash"></i>
-                                    </button>
-                                </form>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="7" class="text-center py-4 text-muted">Nenhum medicamento cadastrado.</td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
+                @empty
+                    <tr>
+                        <td colspan="7" class="text-center py-4 text-muted">Nenhum medicamento encontrado.</td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
     </div>
-    @if($products->hasPages())
-        <div class="card-footer bg-white py-3">
-            {{ $products->appends(['search' => $search])->links() }}
-        </div>
-    @endif
+    <div class="card-footer bg-white py-3">
+        @if($products->hasPages())
+            {{ $products->links() }}
+        @else
+            <span class="text-muted">Medicamentos listados: <strong>{{ $products->total() }}</strong></span>
+        @endif
+    </div>
 </div>
 @endsection
