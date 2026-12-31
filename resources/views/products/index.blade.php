@@ -7,6 +7,7 @@
         <h1 class="h3 fw-bold mb-0">Estoque de Medicamentos</h1>
         <span class="text-muted">Controle de quantidades e validades</span>
     </div>
+    <a class="btn btn-outline-secondary" href="{{ route('products.trashed') }}"><i class="bi bi-clock-history me-1"></i> Excluídos</a>
     <a class="btn btn-primary" href="{{ route('products.create') }}"><i class="bi bi-plus-lg me-1"></i> Novo Medicamento</a>
 </div>
 
@@ -28,7 +29,7 @@
 
 <div class="card overflow-hidden">
     <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
+        <table class="table table-hover align-middle mb-0 ps-cards">
             <thead>
                 <tr>
                     @foreach(['name' => 'Medicamento', 'category' => 'Categoria', 'manufacturer' => 'Fabricante / Lote', 'quantity' => 'Qtd. Estoque', 'expiration_date' => 'Validade', 'price' => 'Preço'] as $column => $label)
@@ -53,20 +54,21 @@
                                 <span class="badge text-bg-danger ms-1" data-status="low">Estoque Baixo</span>
                             @endif
                         </td>
-                        <td><span class="badge rounded-pill bg-{{ $color }}-subtle text-{{ $color }}-emphasis">{{ $product->category->name }}</span></td>
-                        <td>{{ $product->manufacturer }}<small class="d-block text-muted">Lote: {{ $product->batch }}</small></td>
-                        <td>
+                        <td data-label="Categoria"><span class="badge rounded-pill bg-{{ $color }}-subtle text-{{ $color }}-emphasis">{{ $product->category->name }}</span></td>
+                        <td data-label="Fabricante">{{ $product->manufacturer }}<small class="d-block text-muted">Lote: {{ $product->batch }}</small></td>
+                        <td data-label="Estoque">
                             <strong class="{{ $product->isLowStock() ? 'text-danger' : '' }}">{{ $product->quantity }}</strong>
-                            {{ $product->quantity === 1 ? 'unidade' : 'unidades' }}
+                            <span class="d-xl-block">{{ $product->quantity === 1 ? 'unidade' : 'unidades' }}</span>
                             <small class="d-block text-muted">Mínimo: {{ $product->min_quantity }}</small>
                         </td>
-                        <td>
+                        <td data-label="Validade">
                             {{ $product->expiration_date->format('d/m/Y') }}
                             @php([$state, $tone] = $product->isExpired() ? ['expired', 'danger'] : ($product->isExpiringSoon() ? ['soon', 'warning'] : ['ok', 'success']))
                             <span class="badge d-block mt-1 bg-{{ $tone }}-subtle text-{{ $tone }}-emphasis" data-status="{{ $state }}">{{ $product->validityLabel() }}</span>
                         </td>
-                        <td class="text-nowrap">R$ {{ number_format($product->price, 2, ',', '.') }}</td>
+                        <td data-label="Preço" class="text-nowrap">R$ {{ number_format($product->price, 2, ',', '.') }}</td>
                         <td class="text-end text-nowrap">
+                            <a href="{{ route('products.movements.index', $product) }}" class="btn btn-sm btn-outline-secondary me-1" aria-label="Movimentar estoque" title="Movimentar estoque"><i class="bi bi-arrow-left-right"></i></a>
                             <a href="{{ route('products.edit', $product) }}" class="btn btn-sm btn-outline-primary me-1" aria-label="Editar"><i class="bi bi-pencil"></i></a>
                             <form action="{{ route('products.destroy', $product) }}" method="POST" class="d-inline" onsubmit="return confirm('Deseja excluir este medicamento?')">
                                 @csrf

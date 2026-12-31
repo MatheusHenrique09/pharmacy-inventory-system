@@ -32,6 +32,11 @@
                     <input type="search" name="search" class="form-control" placeholder="Buscar medicamento, fabricante ou lote..." value="{{ request()->string('search') }}">
                 </div>
             </form>
+            <span class="text-white-50 ms-auto d-none d-md-inline">{{ auth()->user()->name }}</span>
+            <form action="{{ route('logout') }}" method="POST" class="ms-auto ms-md-0">
+                @csrf
+                <button type="submit" class="btn btn-outline-light btn-sm" aria-label="Sair"><i class="bi bi-box-arrow-right"></i> <span class="d-none d-sm-inline">Sair</span></button>
+            </form>
         </header>
 
         <main class="p-3 p-lg-4">

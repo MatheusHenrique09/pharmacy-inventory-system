@@ -4,6 +4,9 @@ use App\Models\User;
 
 return [
 
+    // Cadastro público fica desligado, a menos que ALLOW_REGISTRATION=true no .env.
+    'allow_registration' => (bool) env('ALLOW_REGISTRATION', false),
+
     /*
     |--------------------------------------------------------------------------
     | Authentication Defaults

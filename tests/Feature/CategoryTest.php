@@ -3,12 +3,21 @@
 namespace Tests\Feature;
 
 use App\Models\Category;
+use App\Models\Product;
+use App\Models\User;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class CategoryTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->actingAs(User::factory()->create());
+    }
 
     public function test_creates_lists_updates_and_deletes_a_category(): void
     {
@@ -46,5 +55,24 @@ class CategoryTest extends TestCase
 
         $this->assertModelExists($category);
         $this->assertDatabaseCount('products', 1);
+    }
+
+    public function test_deleted_products_still_protect_the_category(): void
+    {
+        $product = Product::factory()->create();
+        $product->delete();
+
+        $this->delete(route('categories.destroy', $product->category))->assertSessionHas('error');
+
+        $this->assertModelExists($product->category);
+    }
+
+    public function test_database_restricts_deleting_a_used_category(): void
+    {
+        $product = Product::factory()->create();
+
+        $this->expectException(QueryException::class);
+
+        $product->category->delete();
     }
 }

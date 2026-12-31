@@ -4,12 +4,22 @@ namespace Database\Seeders;
 
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        // O usuário de demonstração nunca é criado em produção
+        if (app()->environment('local', 'testing')) {
+            User::create([
+                'name' => 'Usuário Demo',
+                'email' => 'demo@pharmastock.test',
+                'password' => 'demo1234', // apenas para demonstração local
+            ]);
+        }
+
         // 1. Criar Categorias de Exemplo
         $analgesicos = Category::create(['name' => 'Analgésicos e Antitérmicos']);
         $antibioticos = Category::create(['name' => 'Antibióticos']);
@@ -59,5 +69,12 @@ class DatabaseSeeder extends Seeder
             'min_quantity' => 10,
             'price' => 6.75,
         ]);
+
+        // Histórico inicial, para o saldo ter origem registrada
+        Product::all()->each(fn (Product $product) => $product->movements()->create([
+            'type' => 'in',
+            'quantity' => $product->quantity,
+            'reason' => 'Estoque inicial',
+        ]));
     }
 }

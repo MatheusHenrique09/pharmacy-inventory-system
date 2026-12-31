@@ -2,7 +2,11 @@
 
 namespace App\Http\Requests;
 
-// Mesmas regras do cadastro; sobrescreva rules() se a edição precisar divergir.
+// Na edição a quantidade fica de fora: o saldo só muda por movimentação.
 class UpdateProductRequest extends StoreProductRequest
 {
+    public function rules(): array
+    {
+        return collect(parent::rules())->except('quantity')->all();
+    }
 }

@@ -1,6 +1,6 @@
-# 📚 Sistema de Gerenciamento de Estoque de Farmácia — PharmaStock
+# 💊 Sistema de Gerenciamento de Estoque de Farmácia — PharmaStock
 
-[![CI](https://github.com/MatheusHenrique09/pharmacy-inventory-system/actions/workflows/ci.yml/badge.svg)](https://github.com/MatheusHenrique09/pharmacy-inventory-system/actions/workflows/ci.yml)
+[![Testes](https://github.com/MatheusHenrique09/pharmacy-inventory-system/actions/workflows/tests.yml/badge.svg)](https://github.com/MatheusHenrique09/pharmacy-inventory-system/actions/workflows/tests.yml)
 
 Aplicação CRUD completa desenvolvida para gestão e controle de estoque de medicamentos, focada em alertas automatizados de validade e estoque, interface responsiva e validações sólidas no backend.
 
@@ -10,7 +10,13 @@ Aplicação CRUD completa desenvolvida para gestão e controle de estoque de med
 
 ![Demonstração do Sistema](assets/demo.gif)
 
-Demonstração da listagem com busca, alertas de estoque mínimo e de validade, e cadastro com validação no backend.
+Listagem, filtros por status, ordenação, busca, validação no backend e categorias.
+
+| Medicamentos | Categorias | Celular |
+|---|---|---|
+| ![Lista](docs/capturas/lista.png) | ![Categorias](docs/capturas/categorias.png) | ![Celular](docs/capturas/celular.png) |
+
+![Movimentações](docs/capturas/movimentacoes.png)
 
 ---
 
@@ -25,6 +31,9 @@ Demonstração da listagem com busca, alertas de estoque mínimo e de validade, 
 
 ## 📌 Funcionalidades e Destaques Técnicos
 
+- 🔐 **Login:** rotas protegidas; o cadastro público vem desligado (`ALLOW_REGISTRATION=true` para ligar).
+- 🗃️ **Exclusão segura:** medicamentos excluídos saem da lista, mas o histórico continua disponível e eles podem ser restaurados.
+- 🔄 **Movimentação de Estoque:** entradas e saídas com motivo, usuário e histórico; a saída nunca passa do saldo.
 - 🗂️ **Categorias e Painel de Status:** cadastro de categorias, cards com filtros (estoque baixo, vencendo, vencidos) e ordenação por coluna.
 - 💊 **Listagem e Busca Dinâmica:** Tabela responsiva com paginação nativa do Laravel e filtro dinâmico por nome de medicamento, fabricante ou lote.
 - ⚠️ **Sistema Automatizado de Alertas:**
@@ -69,6 +78,8 @@ Demonstração da listagem com busca, alertas de estoque mínimo e de validade, 
    php artisan migrate:fresh --seed
    ```
 
+Usuário de demonstração (somente para uso local): `demo@pharmastock.test` / `demo1234`.
+
 5. **Iniciar o servidor** e acessar http://127.0.0.1:8000:
    ```bash
    php artisan serve
@@ -82,4 +93,4 @@ Demonstração da listagem com busca, alertas de estoque mínimo e de validade, 
 php artisan test
 ```
 
-Resultado em 30/12/2026: **28 testes passando (83 asserções)**, cobrindo categorias, filtros, ordenação, listagem, busca, cadastro, edição, exclusão, validação e alertas de estoque e validade.
+Resultado em 31/12/2026: **40 testes passando (152 asserções)**, cobrindo login, movimentações, categorias, filtros, ordenação, listagem, busca, cadastro, edição, exclusão, validação e alertas de estoque e validade.

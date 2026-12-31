@@ -19,13 +19,13 @@
             @forelse($categories as $category)
                 <tr>
                     <td>{{ $category->name }}</td>
-                    <td>{{ $category->products_count }}</td>
+                    <td>{{ $category->products_count }}@if($category->deleted_products_count) <small class="text-muted">(+{{ $category->deleted_products_count }} excluídos)</small>@endif</td>
                     <td class="text-end text-nowrap">
                         <a href="{{ route('categories.edit', $category) }}" class="btn btn-sm btn-outline-primary me-1" aria-label="Editar"><i class="bi bi-pencil"></i></a>
                         <form action="{{ route('categories.destroy', $category) }}" method="POST" class="d-inline" onsubmit="return confirm('Deseja excluir esta categoria?')">
                             @csrf
                             @method('DELETE')
-                            <button type="submit" class="btn btn-sm btn-outline-danger" aria-label="Excluir" @disabled($category->products_count > 0)><i class="bi bi-trash"></i></button>
+                            <button type="submit" class="btn btn-sm btn-outline-danger" aria-label="Excluir" @disabled($category->products_count + $category->deleted_products_count > 0)><i class="bi bi-trash"></i></button>
                         </form>
                     </td>
                 </tr>

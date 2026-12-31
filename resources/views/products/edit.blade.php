@@ -37,7 +37,8 @@
 
                         <div class="col-md-4">
                             <label class="form-label">Quantidade</label>
-                            <input type="number" name="quantity" class="form-control" value="{{ old('quantity', $product->quantity) }}" required>
+                            <input type="number" class="form-control" value="{{ $product->quantity }}" disabled>
+                            <a class="form-text" href="{{ route('products.movements.index', $product) }}">Registrar entrada ou saída</a>
                         </div>
                         <div class="col-md-4">
                             <label class="form-label">Estoque Mínimo (Alerta)</label>

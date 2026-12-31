@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
@@ -15,6 +16,7 @@ class ProductTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->actingAs(User::factory()->create());
         $this->travelTo('2026-06-15 12:00:00');
     }
 
@@ -100,7 +102,7 @@ class ProductTest extends TestCase
 
         $this->delete(route('products.destroy', $product))->assertRedirect(route('products.index'));
 
-        $this->assertModelMissing($product);
+        $this->assertSoftDeleted($product);
     }
 
     #[DataProvider('stockLevels')]

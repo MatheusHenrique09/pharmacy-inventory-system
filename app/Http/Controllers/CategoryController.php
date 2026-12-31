@@ -2,22 +2,21 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\CategoryRequest;
 use App\Models\Category;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 class CategoryController extends Controller
 {
     public function index()
     {
-        $categories = Category::withCount('products')->orderBy('name')->get();
+        $categories = Category::withCount(['products', 'products as deleted_products_count' => fn ($query) => $query->onlyTrashed()])->orderBy('name')->get();
 
         return view('categories.index', compact('categories'));
     }
 
-    public function store(Request $request)
+    public function store(CategoryRequest $request)
     {
-        Category::create($this->validated($request));
+        Category::create($request->validated());
 
         return redirect()->route('categories.index')->with('success', 'Categoria cadastrada com sucesso!');
     }
@@ -27,32 +26,23 @@ class CategoryController extends Controller
         return view('categories.edit', compact('category'));
     }
 
-    public function update(Request $request, Category $category)
+    public function update(CategoryRequest $request, Category $category)
     {
-        $category->update($this->validated($request, $category));
+        $category->update($request->validated());
 
         return redirect()->route('categories.index')->with('success', 'Categoria atualizada com sucesso!');
     }
 
     public function destroy(Category $category)
     {
-        // A migration apaga em cascata; aqui impedimos perder medicamentos sem querer.
-        if ($category->products()->exists()) {
+        // Medicamentos excluídos também contam: o histórico deles depende da categoria.
+        if ($category->products()->withTrashed()->exists()) {
             return redirect()->route('categories.index')
-                ->with('error', 'Não é possível excluir uma categoria que tem medicamentos.');
+                ->with('error', 'Não é possível excluir uma categoria que tem medicamentos, mesmo excluídos.');
         }
 
         $category->delete();
 
         return redirect()->route('categories.index')->with('success', 'Categoria removida com sucesso!');
-    }
-
-    private function validated(Request $request, ?Category $category = null): array
-    {
-        return $request->validate(
-            ['name' => ['required', 'string', 'max:255', Rule::unique('categories')->ignore($category)]],
-            [],
-            ['name' => 'nome da categoria'],
-        );
     }
 }

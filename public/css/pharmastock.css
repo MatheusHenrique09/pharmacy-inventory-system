@@ -22,19 +22,21 @@ body { background: #eef2fb; }
 .table > :not(caption) > * > * { padding: .9rem .75rem; }
 .table thead th { background: #e3eafa; white-space: nowrap; }
 .table thead a { color: inherit; text-decoration: none; }
-
-/* O offcanvas-lg do Bootstrap força fundo transparente no desktop;
-   a especificidade maior aqui garante a sidebar escura. */
-.ps-sidebar.offcanvas-lg { background: var(--ps-navy) !important; }
-
-/* No mobile, a coluna de ações fica fixa à direita da tabela. */
-@media (max-width: 991.98px) {
-    .table-responsive th:last-child,
-    .table-responsive td:last-child {
-        position: sticky;
-        right: 0;
-        background: #fff;
-        box-shadow: -6px 0 8px -6px rgba(15, 23, 42, .25);
-    }
-    .table-responsive thead th:last-child { background: #e3eafa; }
+@media (max-width: 1199.98px) {
+    .ps-cards, .ps-cards tbody, .ps-cards tr, .ps-cards td { display: block; width: 100%; }
+    .ps-cards thead, .ps-cards thead tr { display: flex; flex-wrap: wrap; background: #e3eafa; }
+    .table.ps-cards thead th { border: 0; padding: .5rem .75rem; font-size: .85rem; }
+    .ps-cards thead th:last-child { display: none; }
+    .ps-cards tbody tr { border-bottom: 1px solid #dee2e6; padding: .5rem 0; }
+    .table.ps-cards tbody td { border: 0; padding: .25rem 1rem; text-align: left !important; }
+    .ps-cards td[data-label]::before { content: attr(data-label) ": "; color: #6c757d; font-size: .85rem; }
+}
+.ps-guest { background: var(--ps-navy); }
+@media (min-width: 1200px) {
+    .table.ps-cards > :not(caption) > * > * { padding: .8rem .4rem; }
+    .table.ps-cards > :not(caption) > * > :first-child { padding-left: .9rem; }
+    .table.ps-cards > :not(caption) > * > :last-child { padding-right: .9rem; width: 1%; }
+    .table.ps-cards thead th { font-size: .85rem; }
+    .ps-cards td { font-size: .9rem; }
+    .ps-cards .badge { white-space: normal; }
 }

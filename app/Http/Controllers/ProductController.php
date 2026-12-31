@@ -7,6 +7,7 @@ use App\Http\Requests\UpdateProductRequest;
 use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class ProductController extends Controller
 {
@@ -51,9 +52,24 @@ class ProductController extends Controller
         return view('products.index', compact('products', 'search', 'counts', 'status', 'sort', 'direction'));
     }
 
+    public function trashed()
+    {
+        $products = Product::onlyTrashed()->latest('deleted_at')->paginate(10);
+
+        return view('products.trashed', compact('products'));
+    }
+
+    public function restore(Product $product)
+    {
+        $product->restore();
+
+        return redirect()->route('products.trashed')->with('success', 'Medicamento restaurado com sucesso!');
+    }
+
     public function create()
     {
         $categories = Category::all();
+
         return view('products.create', compact('categories'));
     }
 
@@ -61,7 +77,18 @@ class ProductController extends Controller
     {
         $validated = $request->validated();
 
-        Product::create($validated);
+        DB::transaction(function () use ($validated, $request) {
+            $product = Product::create($validated);
+
+            if ($product->quantity > 0) {
+                $product->movements()->create([
+                    'user_id' => $request->user()->id,
+                    'type' => 'in',
+                    'quantity' => $product->quantity,
+                    'reason' => 'Estoque inicial',
+                ]);
+            }
+        });
 
         return redirect()->route('products.index')->with('success', 'Medicamento cadastrado com sucesso!');
     }
@@ -69,6 +96,7 @@ class ProductController extends Controller
     public function edit(Product $product)
     {
         $categories = Category::all();
+
         return view('products.edit', compact('product', 'categories'));
     }
 
@@ -84,6 +112,7 @@ class ProductController extends Controller
     public function destroy(Product $product)
     {
         $product->delete();
+
         return redirect()->route('products.index')->with('success', 'Medicamento removido com sucesso!');
     }
 }
